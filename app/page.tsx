@@ -1,101 +1,145 @@
-import Image from "next/image";
+import { createClient } from "@/lib/supabase/server";
+import { DEV_USER } from "@/lib/dev-user";
+import { format, subDays } from "date-fns";
+import Link from "next/link";
+import QuickLogRow from "@/components/QuickLogRow";
+import { computeSummary } from "@/lib/stats";
+import type { Entry, Habit } from "@/types";
+import LoggableHeatmap from "@/components/LoggableHeatmap";
 
-export default function Home() {
+export default async function TodayPage() {
+  const supabase = createClient();
+  const user = DEV_USER;
+
+  const today = format(new Date(), "yyyy-MM-dd");
+
+  const { data: habits } = await supabase
+    .from("habits")
+    .select("*")
+    .eq("user_id", user.id)
+    .is("archived_at", null)
+    .order("created_at", { ascending: true });
+
+  const activeHabits = (habits ?? []) as Habit[];
+
+  const { data: todayEntries } = await supabase
+    .from("entries")
+    .select("*")
+    .eq("user_id", user.id)
+    .eq("date", today);
+
+  const todayMap = new Map<string, Entry>(
+    (todayEntries ?? []).map((e: Entry) => [e.habit_id, e])
+  );
+
+  const since = format(subDays(new Date(), 365), "yyyy-MM-dd");
+  const { data: yearEntries } = await supabase
+    .from("entries")
+    .select("*")
+    .eq("user_id", user.id)
+    .gte("date", since);
+
+  const allYearEntries = (yearEntries ?? []) as Entry[];
+
+  const { data: lifetimeEntries } = await supabase
+    .from("entries")
+    .select("*")
+    .eq("user_id", user.id)
+    .gt("value", 0);
+
+  const summary = computeSummary((lifetimeEntries ?? []) as Entry[], activeHabits);
+
+  const summaryParts: string[] = [];
+  summaryParts.push(
+    summary.todayEntries === 0
+      ? "Nothing logged yet today"
+      : `${summary.todayEntries} ${summary.todayEntries === 1 ? "entry" : "entries"} today`
+  );
+  if (summary.bestStreak) {
+    summaryParts.push(
+      `${summary.bestStreak.count}-day streak on ${summary.bestStreak.habitName}`
+    );
+  }
+  if (summary.uniqueDays > 0) {
+    summaryParts.push(
+      `${summary.uniqueDays} total ${summary.uniqueDays === 1 ? "day" : "days"} logged`
+    );
+  }
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <div className="min-h-screen px-4 py-10 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="font-orbitron text-xl font-bold text-violet-400 tracking-widest">
+          ASCEND
+        </h1>
+        <nav className="flex items-center gap-4">
+          <Link
+            href="/habits"
+            className="text-sm text-text-dim hover:text-text-muted transition-colors"
+          >
+            All habits
+          </Link>
+          <Link
+            href="/habits/new"
+            className="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition-colors"
+            style={{ boxShadow: "0 0 12px rgb(139 92 246 / 0.3)" }}
+          >
+            + New
+          </Link>
+        </nav>
+      </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      {/* Quiet summary */}
+      <div className="mb-8">
+        <p className="font-orbitron text-sm text-text-muted tracking-wide">
+          {format(new Date(), "EEEE, MMMM d")}
+        </p>
+        <p className="text-sm text-text-dim mt-1.5">{summaryParts.join(" · ")}</p>
+      </div>
+
+      {/* Habits */}
+      {activeHabits.length === 0 ? (
+        <div className="card-base p-12 text-center">
+          <p className="text-text-dim text-sm mb-4">No active habits yet.</p>
+          <Link
+            href="/habits/new"
+            className="inline-block px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
+            style={{ boxShadow: "0 0 20px rgb(139 92 246 / 0.35)" }}
           >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            Create your first habit
+          </Link>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      ) : (
+        <div className="space-y-4">
+          {activeHabits.map((habit) => {
+            const habitYearEntries = allYearEntries.filter(
+              (e) => e.habit_id === habit.id
+            );
+            return (
+              <div
+                key={habit.id}
+                className="card-base p-5 flex flex-col lg:flex-row lg:items-start gap-5"
+              >
+                {/* Left: quick log */}
+                <div className="lg:w-[340px] lg:shrink-0">
+                  <QuickLogRow
+                    habit={habit}
+                    todayEntry={todayMap.get(habit.id) ?? null}
+                    today={today}
+                    variant="bare"
+                  />
+                </div>
+
+                {/* Right: heatmap */}
+                <div className="flex-1 min-w-0 lg:border-l lg:border-[var(--border)] lg:pl-5">
+                  <LoggableHeatmap habit={habit} entries={habitYearEntries} weeks={52} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

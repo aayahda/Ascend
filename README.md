@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ascend
 
-## Getting Started
+A personal habit tracker with a GitHub-style heatmap and a dark, RPG-coded aesthetic.
+Track binary habits (done / not done) and scale habits (0–N intensity), with
+positive or negative polarity.
 
-First, run the development server:
+## Features
+
+- GitHub-style 52-week heatmap per habit — click any cell to log or edit that day
+- Binary habits (tick / untick) and scale habits (0–N intensity)
+- Polarity: positive habits use a violet ramp, negative use a rose ramp
+- Quiet daily summary: date, today's entries, longest current streak, total days logged
+- Per-habit detail page with full year heatmap, stats, and history
+- Archive, restore, and delete habits
+- Email magic-link auth
+
+## Stack
+
+- Next.js 14 (App Router), TypeScript strict
+- Tailwind CSS, shadcn/ui, Inter + Orbitron
+- Supabase (Postgres + magic-link auth via `@supabase/ssr`)
+- date-fns
+- Server actions for all mutations
+
+## Getting started
+
+### 1. Install
+
+```bash
+git clone git@github.com:aayahda/Ascend.git
+cd Ascend
+npm install
+```
+
+### 2. Supabase
+
+Create a free project at [supabase.com](https://supabase.com). In the SQL editor, run:
+
+```sql
+create table habits (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null,
+  type text not null check (type in ('binary','scale')),
+  scale_min int,
+  scale_max int,
+  scale_labels jsonb,
+  polarity text not null check (polarity in ('positive','negative')),
+  color text,
+  created_at timestamptz not null default now(),
+  archived_at timestamptz
+);
+
+create table entries (
+  id uuid primary key default gen_random_uuid(),
+  habit_id uuid not null references habits(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  date date not null,
+  value int not null,
+  note text,
+  created_at timestamptz not null default now(),
+  unique(habit_id, date)
+);
+
+alter table habits enable row level security;
+alter table entries enable row level security;
+create policy "own habits" on habits for all using (auth.uid() = user_id);
+create policy "own entries" on entries for all using (auth.uid() = user_id);
+```
+
+### 3. Environment
+
+Create `.env.local` with your Supabase keys (Settings → API):
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+In Supabase, add `http://localhost:3000/auth/callback` under
+**Authentication → URL Configuration → Redirect URLs**.
+
+### 4. Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000), sign in with a magic link, and create a habit.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/
+  page.tsx               Today view
+  login/                 Magic-link sign-in
+  auth/callback/         Session exchange
+  habits/                List, new, [id], [id]/edit
+  habits/actions.ts      Habit mutations
+  entries/actions.ts     Entry mutations
 
-## Learn More
+components/
+  Heatmap.tsx            Pure presentational grid
+  LoggableHeatmap.tsx    Wraps Heatmap with click-to-log modal
+  QuickLogRow.tsx        Today's quick-log control
 
-To learn more about Next.js, take a look at the following resources:
+lib/
+  supabase/server.ts     SSR Supabase client
+  supabase/browser.ts    Browser Supabase client
+  stats.ts               computeSummary
+  utils.ts               shadcn cn()
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+types/index.ts           Habit, Entry interfaces
+middleware.ts            Auth guard
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push to GitHub
+2. Import the repo in Vercel
+3. Add the same env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` set to your Vercel URL)
+4. In Supabase, add `https://your-domain.vercel.app/auth/callback` to the redirect URL whitelist

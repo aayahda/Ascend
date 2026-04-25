@@ -1,27 +1,98 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ── Ascend design tokens ─────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-deep:       #0a0618;
+  --bg-card:       #140a28;
+  --bg-card-hover: #1c1038;
+  --border:        #2a1f4a;
+  --border-glow:   #6d4fc7;
+  --violet-300:    #c4b5fd;
+  --violet-400:    #a78bfa;
+  --violet-500:    #8b5cf6;
+  --violet-600:    #7c3aed;
+  --rose-400:      #fb7185;
+  --rose-600:      #e11d48;
+  --text-primary:  #ede9fe;
+  --text-muted:    #9d8bc9;
+  --text-dim:      #6b5b8a;
+
+  /* Override shadcn base vars with our theme */
+  --background:          #0a0618;
+  --foreground:          #ede9fe;
+  --card:                #140a28;
+  --card-foreground:     #ede9fe;
+  --popover:             #140a28;
+  --popover-foreground:  #ede9fe;
+  --primary:             #8b5cf6;
+  --primary-foreground:  #ede9fe;
+  --secondary:           #1c1038;
+  --secondary-foreground:#ede9fe;
+  --muted:               #1c1038;
+  --muted-foreground:    #9d8bc9;
+  --accent:              #2a1f4a;
+  --accent-foreground:   #ede9fe;
+  --destructive:         #e11d48;
+  --border:              #2a1f4a;
+  --input:               #2a1f4a;
+  --ring:                #8b5cf6;
+  --radius:              0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-inter), var(--font-sans), sans-serif;
+  min-height: 100vh;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .font-orbitron {
+    font-family: var(--font-orbitron), monospace;
+  }
+
+  .glow-violet {
+    box-shadow: 0 0 20px rgb(139 92 246 / 0.35);
+  }
+
+  .glow-violet-sm {
+    box-shadow: 0 0 10px rgb(139 92 246 / 0.25);
+  }
+
+  .card-base {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+  }
+
+  .card-hover {
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .card-hover:hover {
+    border-color: var(--border-glow);
+    background-color: var(--bg-card-hover);
   }
 }
