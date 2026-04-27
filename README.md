@@ -1,28 +1,28 @@
 # Ascend
 
-A personal habit tracker with a GitHub-style heatmap and a dark, RPG-coded aesthetic.
-Track binary habits (done / not done) and scale habits (0–N intensity), with
-positive or negative polarity.
+A personal life tracker with a GitHub-style heatmap and a dark, RPG-coded aesthetic.
+Track anything — habits, symptoms, mood, sleep, pain — as binary entries
+(yes / no) or scale entries (0–N intensity), with positive or negative polarity.
 
 ## Features
 
-- GitHub-style 52-week heatmap per habit — click any cell to log or edit that day
-- Binary habits (tick / untick) and scale habits (0–N intensity)
-- Polarity: positive habits use a violet ramp, negative use a rose ramp
-- Quiet daily summary: date, today's entries, longest current streak, total days logged
-- Per-habit detail page with full year heatmap, stats, and history
-- Archive, restore, and delete habits
-- Email magic-link auth
+- GitHub-style 52-week heatmap per tracker — click any cell to log or edit that day
+- Binary trackers (yes / no) and scale trackers (0–N intensity)
+- Polarity: positive trackers use a violet ramp, negative use a rose ramp
+- Quiet daily summary: date, today's entries, longest current streak, total days tracked
+- Per-tracker detail page with full year heatmap, stats, and history
+- Archive, restore, and delete trackers
+- Google sign-in via Supabase Auth
 
 ## Stack
 
 - Next.js 14 (App Router), TypeScript strict
 - Tailwind CSS, shadcn/ui, Inter + Orbitron
-- Supabase (Postgres + magic-link auth via `@supabase/ssr`)
+- Supabase (Postgres + Google OAuth via `@supabase/ssr`)
 - date-fns
 - Server actions for all mutations
 
-## Getting started
+## Getting started (self-host)
 
 ### 1. Install
 
@@ -32,7 +32,7 @@ cd Ascend
 npm install
 ```
 
-### 2. Supabase
+### 2. Supabase project
 
 Create a free project at [supabase.com](https://supabase.com). In the SQL editor, run:
 
@@ -68,36 +68,47 @@ create policy "own habits" on habits for all using (auth.uid() = user_id);
 create policy "own entries" on entries for all using (auth.uid() = user_id);
 ```
 
-### 3. Environment
+### 3. Google OAuth
 
-Create `.env.local` with your Supabase keys (Settings → API):
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project, configure the OAuth consent screen (External, app name "Ascend"), and create an **OAuth 2.0 Client ID** (Web application).
+2. Set the **Authorized redirect URI** to your Supabase project's callback:
+   ```
+   https://<your-project-ref>.supabase.co/auth/v1/callback
+   ```
+3. In Supabase → **Authentication → Providers → Google** → enable, paste the Client ID and Client Secret, save.
+4. In Supabase → **Authentication → URL Configuration**, set:
+   - **Site URL**: your deploy URL (or `http://localhost:3000` while developing)
+   - **Redirect URLs**: include `http://localhost:3000/auth/callback` and your production callback
+
+### 4. Environment
+
+Create `.env.local`:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-In Supabase, add `http://localhost:3000/auth/callback` under
-**Authentication → URL Configuration → Redirect URLs**.
+The anon key is from Supabase → Settings → API.
 
-### 4. Run
+### 5. Run
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), sign in with a magic link, and create a habit.
+Open [http://localhost:3000](http://localhost:3000), continue with Google, create a tracker.
 
 ## Project layout
 
 ```
 app/
   page.tsx               Today view
-  login/                 Magic-link sign-in
+  login/                 Google sign-in
   auth/callback/         Session exchange
   habits/                List, new, [id], [id]/edit
-  habits/actions.ts      Habit mutations
+  habits/actions.ts      Tracker mutations
   entries/actions.ts     Entry mutations
 
 components/
@@ -115,9 +126,20 @@ types/index.ts           Habit, Entry interfaces
 middleware.ts            Auth guard
 ```
 
-## Deploy
+> The internal table and route names use `habits` because that's what the project started as.
+> The user-facing copy uses "tracker" — the schema is unchanged for backward compatibility.
 
-1. Push to GitHub
-2. Import the repo in Vercel
-3. Add the same env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` set to your Vercel URL)
-4. In Supabase, add `https://your-domain.vercel.app/auth/callback` to the redirect URL whitelist
+## Deploy on Vercel
+
+1. Push this repo to GitHub
+2. In Vercel, **Add New → Project** → import the repo
+3. Under **Environment Variables**, add:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SITE_URL` — set to your Vercel URL (e.g. `https://ascend.vercel.app`)
+4. Deploy
+5. Back in Supabase → **Authentication → URL Configuration**:
+   - Update **Site URL** to your Vercel URL
+   - Add `https://<your-vercel-domain>/auth/callback` to **Redirect URLs**
+6. Back in Google Cloud → **Credentials → your OAuth client**:
+   - The redirect URI stays as the Supabase callback URL — no change needed

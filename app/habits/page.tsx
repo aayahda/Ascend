@@ -1,12 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
-import { DEV_USER } from "@/lib/dev-user";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import HabitActions from "./HabitActions";
 import type { Habit } from "@/types";
 
 export default async function HabitsPage() {
   const supabase = createClient();
-  const user = DEV_USER;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const { data: habits } = await supabase
     .from("habits")
@@ -19,15 +20,15 @@ export default async function HabitsPage() {
   const archived = all.filter((h) => h.archived_at);
 
   return (
-    <div className="min-h-screen px-4 py-10 max-w-2xl mx-auto">
+    <div className="min-h-screen px-4 py-10 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between gap-3 mb-8 flex-wrap">
         <div className="flex items-center gap-4">
           <Link href="/" className="text-text-dim hover:text-text-muted transition-colors text-sm">
             ← Today
           </Link>
           <h1 className="font-orbitron text-xl font-semibold text-violet-300 tracking-wide">
-            Habits
+            Trackers
           </h1>
         </div>
         <Link
@@ -46,7 +47,7 @@ export default async function HabitsPage() {
         </h2>
         {active.length === 0 ? (
           <div className="card-base p-8 text-center">
-            <p className="text-text-dim text-sm">No active habits.</p>
+            <p className="text-text-dim text-sm">No active trackers.</p>
           </div>
         ) : (
           <div className="space-y-3">

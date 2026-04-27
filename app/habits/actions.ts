@@ -1,13 +1,18 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { DEV_USER } from "@/lib/dev-user";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-export async function createHabit(formData: FormData) {
+async function requireUser() {
   const supabase = createClient();
-  const user = DEV_USER;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  return { supabase, user };
+}
+
+export async function createHabit(formData: FormData) {
+  const { supabase, user } = await requireUser();
 
   const name = formData.get("name") as string;
   const type = formData.get("type") as "binary" | "scale";
@@ -32,8 +37,7 @@ export async function createHabit(formData: FormData) {
 }
 
 export async function updateHabit(id: string, formData: FormData) {
-  const supabase = createClient();
-  const user = DEV_USER;
+  const { supabase, user } = await requireUser();
 
   const name = formData.get("name") as string;
   const polarity = formData.get("polarity") as "positive" | "negative";
@@ -61,8 +65,7 @@ export async function updateHabit(id: string, formData: FormData) {
 }
 
 export async function archiveHabit(id: string) {
-  const supabase = createClient();
-  const user = DEV_USER;
+  const { supabase, user } = await requireUser();
 
   await supabase
     .from("habits")
@@ -75,8 +78,7 @@ export async function archiveHabit(id: string) {
 }
 
 export async function restoreHabit(id: string) {
-  const supabase = createClient();
-  const user = DEV_USER;
+  const { supabase, user } = await requireUser();
 
   await supabase
     .from("habits")
@@ -89,8 +91,7 @@ export async function restoreHabit(id: string) {
 }
 
 export async function deleteHabit(id: string) {
-  const supabase = createClient();
-  const user = DEV_USER;
+  const { supabase, user } = await requireUser();
 
   await supabase.from("habits").delete().eq("id", id).eq("user_id", user.id);
 

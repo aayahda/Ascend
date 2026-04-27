@@ -3,20 +3,19 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-export async function sendMagicLink(formData: FormData) {
-  const email = formData.get("email") as string;
+export async function signInWithGoogle() {
   const supabase = createClient();
 
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
     options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/auth/callback`,
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/auth/callback`,
     },
   });
 
-  if (error) {
-    redirect(`/login?error=${encodeURIComponent(error.message)}`);
+  if (error || !data.url) {
+    redirect(`/login?error=${encodeURIComponent(error?.message ?? "OAuth failed")}`);
   }
 
-  redirect("/login?sent=1");
+  redirect(data.url);
 }

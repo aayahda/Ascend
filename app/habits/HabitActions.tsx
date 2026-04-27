@@ -41,7 +41,7 @@ export default function HabitActions({ id, archived }: HabitActionsProps) {
       )}
       <button
         onClick={() => {
-          if (confirm("Delete this habit and all its entries? This cannot be undone.")) {
+          if (confirm("Delete this tracker and all its entries? This cannot be undone.")) {
             startTransition(() => deleteHabit(id));
           }
         }}

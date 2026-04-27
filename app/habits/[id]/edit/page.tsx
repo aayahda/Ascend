@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { DEV_USER } from "@/lib/dev-user";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { updateHabit } from "../../actions";
 import type { Habit } from "@/types";
@@ -17,7 +16,8 @@ export default async function EditHabitPage({
   searchParams: SearchParams;
 }) {
   const supabase = createClient();
-  const user = DEV_USER;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const { data: habit } = await supabase
     .from("habits")
@@ -39,7 +39,7 @@ export default async function EditHabitPage({
             ← Back
           </Link>
           <h1 className="font-orbitron text-2xl font-semibold text-violet-300 tracking-wide">
-            Edit Habit
+            Edit Tracker
           </h1>
         </div>
 
@@ -48,7 +48,7 @@ export default async function EditHabitPage({
             {/* Name */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-text-muted mb-1.5">
-                Habit name
+                What to track
               </label>
               <input
                 id="name"
@@ -70,7 +70,7 @@ export default async function EditHabitPage({
               </div>
             </div>
 
-            {/* Scale max (only for scale habits) */}
+            {/* Scale max (only for scale trackers) */}
             {h.type === "scale" && (
               <div>
                 <label htmlFor="scale_max" className="block text-sm font-medium text-text-muted mb-1.5">

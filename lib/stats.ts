@@ -1,36 +1,58 @@
 import type { Entry, Habit } from "@/types";
-import { format, subDays } from "date-fns";
+import {
+  format,
+  subDays,
+  parseISO,
+  addDays,
+  differenceInCalendarDays,
+} from "date-fns";
 
 export interface Summary {
   todayEntries: number;
   uniqueDays: number;
-  bestStreak: { habitName: string; count: number } | null;
+  bestStreak: {
+    trackerName: string;
+    count: number;
+    label: string; // ready-to-render phrase, e.g. "12-day streak on pushups"
+  } | null;
 }
 
-export function computeSummary(entries: Entry[], habits: Habit[]): Summary {
+export function computeSummary(entries: Entry[], trackers: Habit[]): Summary {
   const today = format(new Date(), "yyyy-MM-dd");
   const positive = entries.filter((e) => e.value > 0);
 
   const todayEntries = positive.filter((e) => e.date === today).length;
   const uniqueDays = new Set(positive.map((e) => e.date)).size;
 
-  let bestStreak: Summary["bestStreak"] = null;
-  for (const habit of habits) {
-    const count = currentStreak(positive.filter((e) => e.habit_id === habit.id));
-    if (count > 0 && (!bestStreak || count > bestStreak.count)) {
-      bestStreak = { habitName: habit.name, count };
+  let best: Summary["bestStreak"] = null;
+  for (const tracker of trackers) {
+    const own = entries.filter((e) => e.habit_id === tracker.id);
+
+    let count: number;
+    let label: string;
+
+    if (tracker.polarity === "positive") {
+      count = currentPositiveStreak(own);
+      label = `${count}-day streak on ${tracker.name}`;
+    } else {
+      count = currentCleanStreak(own, tracker.created_at);
+      label = `${count}-day streak without ${tracker.name}`;
+    }
+
+    if (count > 0 && (!best || count > best.count)) {
+      best = { trackerName: tracker.name, count, label };
     }
   }
 
-  return { todayEntries, uniqueDays, bestStreak };
+  return { todayEntries, uniqueDays, bestStreak: best };
 }
 
-function currentStreak(habitEntries: Entry[]): number {
-  const dates = new Set(habitEntries.map((e) => e.date));
+/** Consecutive days ending today (or yesterday if today isn't logged yet) with value > 0. */
+function currentPositiveStreak(trackerEntries: Entry[]): number {
+  const dates = new Set(trackerEntries.filter((e) => e.value > 0).map((e) => e.date));
   const today = format(new Date(), "yyyy-MM-dd");
 
   let cursor = new Date();
-  // Allow the streak to continue if today hasn't been logged yet
   if (!dates.has(today)) cursor = subDays(cursor, 1);
 
   let streak = 0;
@@ -39,4 +61,17 @@ function currentStreak(habitEntries: Entry[]): number {
     cursor = subDays(cursor, 1);
   }
   return streak;
+}
+
+/** Days since the most recent "bad" entry (value > 0), capped at days since the tracker was created. */
+function currentCleanStreak(trackerEntries: Entry[], createdAtIso: string): number {
+  const today = new Date();
+  const createdDate = parseISO(createdAtIso);
+
+  const lastBad = [...trackerEntries.filter((e) => e.value > 0)].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  )[0];
+
+  const streakStart = lastBad ? addDays(parseISO(lastBad.date), 1) : createdDate;
+  return Math.max(0, differenceInCalendarDays(today, streakStart));
 }

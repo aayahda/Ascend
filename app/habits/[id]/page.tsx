@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { DEV_USER } from "@/lib/dev-user";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { format, subDays } from "date-fns";
 import Link from "next/link";
 import LoggableHeatmap from "@/components/LoggableHeatmap";
@@ -8,7 +7,8 @@ import type { Entry, Habit } from "@/types";
 
 export default async function HabitDetailPage({ params }: { params: { id: string } }) {
   const supabase = createClient();
-  const user = DEV_USER;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const { data: habit, error } = await supabase
     .from("habits")
@@ -39,22 +39,22 @@ export default async function HabitDetailPage({ params }: { params: { id: string
     : "—";
 
   return (
-    <div className="min-h-screen px-4 py-10 max-w-2xl mx-auto">
+    <div className="min-h-screen px-4 py-10 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between gap-3 mb-8 flex-wrap">
         <div className="flex items-center gap-4">
           <Link href="/" className="text-text-dim hover:text-text-muted transition-colors text-sm">
             ← Today
           </Link>
           <Link href="/habits" className="text-text-dim hover:text-text-muted transition-colors text-sm">
-            All habits
+            All trackers
           </Link>
         </div>
         <Link
           href={`/habits/${h.id}/edit`}
           className="px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border)] text-text-muted hover:border-violet-500 hover:text-violet-300 transition-colors"
         >
-          Edit habit
+          Edit tracker
         </Link>
       </div>
 

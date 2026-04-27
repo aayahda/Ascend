@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { DEV_USER } from "@/lib/dev-user";
+import { redirect } from "next/navigation";
 import { format, subDays } from "date-fns";
 import Link from "next/link";
 import QuickLogRow from "@/components/QuickLogRow";
@@ -9,7 +9,8 @@ import LoggableHeatmap from "@/components/LoggableHeatmap";
 
 export default async function TodayPage() {
   const supabase = createClient();
-  const user = DEV_USER;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const today = format(new Date(), "yyyy-MM-dd");
 
@@ -56,38 +57,48 @@ export default async function TodayPage() {
       : `${summary.todayEntries} ${summary.todayEntries === 1 ? "entry" : "entries"} today`
   );
   if (summary.bestStreak) {
-    summaryParts.push(
-      `${summary.bestStreak.count}-day streak on ${summary.bestStreak.habitName}`
-    );
+    summaryParts.push(summary.bestStreak.label);
   }
   if (summary.uniqueDays > 0) {
     summaryParts.push(
-      `${summary.uniqueDays} total ${summary.uniqueDays === 1 ? "day" : "days"} logged`
+      `${summary.uniqueDays} total ${summary.uniqueDays === 1 ? "day" : "days"} tracked`
     );
   }
 
   return (
     <div className="min-h-screen px-4 py-10 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between gap-3 mb-8 flex-wrap">
         <h1 className="font-orbitron text-xl font-bold text-violet-400 tracking-widest">
           ASCEND
         </h1>
-        <nav className="flex items-center gap-4">
-          <Link
-            href="/habits"
-            className="text-sm text-text-dim hover:text-text-muted transition-colors"
-          >
-            All habits
-          </Link>
-          <Link
-            href="/habits/new"
-            className="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition-colors"
-            style={{ boxShadow: "0 0 12px rgb(139 92 246 / 0.3)" }}
-          >
-            + New
-          </Link>
-        </nav>
+        <div className="flex items-center gap-4 flex-wrap">
+          <nav className="flex items-center gap-3 sm:gap-4 flex-wrap">
+            <Link
+              href="/habits"
+              className="text-sm text-text-dim hover:text-text-muted transition-colors"
+            >
+              All trackers
+            </Link>
+            <Link
+              href="/habits/new"
+              className="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition-colors"
+              style={{ boxShadow: "0 0 12px rgb(139 92 246 / 0.3)" }}
+            >
+              + New
+            </Link>
+          </nav>
+          <span className="hidden sm:block h-4 w-px bg-[var(--border)]" aria-hidden />
+          <form action="/auth/signout" method="POST">
+            <button
+              type="submit"
+              className="text-xs text-text-dim hover:text-rose-400 transition-colors"
+              title="Sign out"
+            >
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* Quiet summary */}
@@ -98,16 +109,16 @@ export default async function TodayPage() {
         <p className="text-sm text-text-dim mt-1.5">{summaryParts.join(" · ")}</p>
       </div>
 
-      {/* Habits */}
+      {/* Trackers */}
       {activeHabits.length === 0 ? (
         <div className="card-base p-12 text-center">
-          <p className="text-text-dim text-sm mb-4">No active habits yet.</p>
+          <p className="text-text-dim text-sm mb-4">No active trackers yet.</p>
           <Link
             href="/habits/new"
             className="inline-block px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
             style={{ boxShadow: "0 0 20px rgb(139 92 246 / 0.35)" }}
           >
-            Create your first habit
+            Create your first tracker
           </Link>
         </div>
       ) : (

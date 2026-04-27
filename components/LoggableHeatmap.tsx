@@ -82,7 +82,6 @@ export default function LoggableHeatmap({ habit, entries, weeks = 52 }: Loggable
 
             {habit.type === "binary" ? (
               <div>
-                <p className="text-xs text-text-muted mb-2">Did you complete this?</p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setValue(0)}
@@ -93,7 +92,7 @@ export default function LoggableHeatmap({ habit, entries, weeks = 52 }: Loggable
                         : { borderColor: "var(--border)", color: "var(--text-dim)", backgroundColor: "var(--bg-card-hover)" }
                     }
                   >
-                    Not done
+                    {habit.polarity === "positive" ? "Skip" : "No"}
                   </button>
                   <button
                     onClick={() => setValue(1)}
@@ -104,7 +103,7 @@ export default function LoggableHeatmap({ habit, entries, weeks = 52 }: Loggable
                         : { borderColor: "var(--border)", color: "var(--text-dim)", backgroundColor: "var(--bg-card-hover)" }
                     }
                   >
-                    Done ✓
+                    {habit.polarity === "positive" ? "Done ✓" : "Yes"}
                   </button>
                 </div>
               </div>

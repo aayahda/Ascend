@@ -14,7 +14,7 @@ export default function NewHabitPage({ searchParams }: { searchParams: SearchPar
             ← Back
           </Link>
           <h1 className="font-orbitron text-2xl font-semibold text-violet-300 tracking-wide">
-            New Habit
+            New Tracker
           </h1>
         </div>
 
@@ -23,7 +23,7 @@ export default function NewHabitPage({ searchParams }: { searchParams: SearchPar
             {/* Name */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-text-muted mb-1.5">
-                Habit name
+                What to track
               </label>
               <input
                 id="name"
@@ -111,7 +111,7 @@ export default function NewHabitPage({ searchParams }: { searchParams: SearchPar
               className="w-full rounded-xl py-3 text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors"
               style={{ boxShadow: "0 0 20px rgb(139 92 246 / 0.35)" }}
             >
-              Create habit
+              Create tracker
             </button>
           </form>
         </div>
@@ -124,7 +124,7 @@ function ScaleMaxField() {
   return (
     <div id="scale-max-wrapper">
       <label htmlFor="scale_max" className="block text-sm font-medium text-text-muted mb-1.5">
-        Scale maximum <span className="text-text-dim">(for scale habits)</span>
+        Scale maximum <span className="text-text-dim">(for scale trackers)</span>
       </label>
       <input
         id="scale_max"
