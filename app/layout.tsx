@@ -1,34 +1,30 @@
 import type { Metadata } from "next";
-import { Inter, Orbitron } from "next/font/google";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const grotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "500"],
+  variable: "--font-grotesk",
+  weight: ["400", "500", "600", "700"],
 });
 
-const orbitron = Orbitron({
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-orbitron",
-  weight: ["500", "600", "700"],
+  variable: "--font-jetbrains",
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Ascend — Habit Tracker",
-  description: "Track your habits, level up your life.",
+  title: "Ascend — a daily ritual for two",
+  description: "A small daily thing. Just for us.",
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${orbitron.variable}`}>
-      <body className="antialiased">
-        {children}
-      </body>
+    <html lang="en" className={`${grotesk.variable} ${jetbrains.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

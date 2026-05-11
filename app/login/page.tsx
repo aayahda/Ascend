@@ -1,54 +1,90 @@
-import { signInWithGoogle } from "./actions";
+import Link from "next/link";
+import { signInWithPassword, signInWithGoogle } from "./actions";
 
 interface SearchParams {
   error?: string;
 }
 
-export default function LoginPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        {/* Logo / title */}
-        <div className="text-center mb-8">
-          <h1 className="font-orbitron text-4xl font-bold text-violet-400 tracking-widest mb-2">
+    <div className="dots min-h-screen flex items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md">
+        {/* Brand */}
+        <div className="text-center mb-10">
+          <Link
+            href="/"
+            className="font-extrabold inline-block"
+            style={{ fontSize: "3rem", letterSpacing: "-0.05em", lineHeight: 1 }}
+          >
             ASCEND
-          </h1>
-          <p className="text-text-muted text-sm">Track anything. See your patterns.</p>
+          </Link>
+          <p className="mt-3 text-sm font-bold opacity-70">Welcome back.</p>
         </div>
 
         {/* Card */}
-        <div
-          className="card-base p-8"
-          style={{ boxShadow: "0 0 40px rgb(139 92 246 / 0.15)" }}
-        >
-          <form action={signInWithGoogle} className="space-y-4">
-            <p className="text-sm text-text-muted text-center mb-6">
-              Sign in to continue
-            </p>
-
-            <button
-              type="submit"
-              className="w-full rounded-xl py-3 text-sm font-medium bg-violet-600 hover:bg-violet-500 text-white transition-colors flex items-center justify-center gap-3"
-              style={{ boxShadow: "0 0 20px rgb(139 92 246 / 0.35)" }}
-            >
+        <div className="card card--lg">
+          {/* Google */}
+          <form action={signInWithGoogle}>
+            <button type="submit" className="btn btn--yellow w-full">
               <GoogleIcon />
               Continue with Google
             </button>
+          </form>
+
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-6">
+            <div className="flex-1 h-[2px] bg-ink" />
+            <div className="font-mono text-xs uppercase tracking-widest opacity-60">or use email</div>
+            <div className="flex-1 h-[2px] bg-ink" />
+          </div>
+
+          {/* Email + password */}
+          <form action={signInWithPassword} className="flex flex-col gap-4">
+            <div className="field">
+              <label className="field__label" htmlFor="email">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                required
+                className="input"
+              />
+            </div>
+
+            <div className="field">
+              <label className="field__label" htmlFor="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="••••••••"
+                required
+                className="input"
+              />
+            </div>
 
             {searchParams.error && (
-              <p className="text-rose-400 text-xs text-center pt-2">
+              <p
+                className="font-mono text-sm font-bold p-3 -mb-1"
+                style={{ background: "var(--c-coral)", border: "2px solid var(--ink)" }}
+              >
                 {searchParams.error}
               </p>
             )}
+
+            <button type="submit" className="btn btn--ink mt-2">
+              Sign in →
+            </button>
           </form>
         </div>
 
-        <p className="text-center text-text-dim text-xs mt-6">
-          We use Google for sign-in. We never see your password.
+        {/* Sign-up link */}
+        <p className="text-center mt-8 text-sm">
+          New to Ascend?{" "}
+          <Link href="/signup" className="font-bold underline underline-offset-2">
+            Create an account
+          </Link>
         </p>
       </div>
     </div>

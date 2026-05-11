@@ -1,98 +1,311 @@
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ── Ascend design tokens ─────────────────────────────────────── */
+/* ============================================================
+   Ascend v2 — Neo-Brutalism design tokens
+   ============================================================ */
+
 :root {
-  --bg-deep:       #0a0618;
-  --bg-card:       #140a28;
-  --bg-card-hover: #1c1038;
-  --border:        #2a1f4a;
-  --border-glow:   #6d4fc7;
-  --violet-300:    #c4b5fd;
-  --violet-400:    #a78bfa;
-  --violet-500:    #8b5cf6;
-  --violet-600:    #7c3aed;
-  --rose-400:      #fb7185;
-  --rose-600:      #e11d48;
-  --text-primary:  #ede9fe;
-  --text-muted:    #9d8bc9;
-  --text-dim:      #6b5b8a;
+  /* Palette */
+  --bg:           #FFF8E7;
+  --ink:          #0A0A0A;
+  --paper:        #FFFFFF;
+  --shadow:       #0A0A0A;
 
-  /* Override shadcn base vars with our theme */
-  --background:          #0a0618;
-  --foreground:          #ede9fe;
-  --card:                #140a28;
-  --card-foreground:     #ede9fe;
-  --popover:             #140a28;
-  --popover-foreground:  #ede9fe;
-  --primary:             #8b5cf6;
-  --primary-foreground:  #ede9fe;
-  --secondary:           #1c1038;
-  --secondary-foreground:#ede9fe;
-  --muted:               #1c1038;
-  --muted-foreground:    #9d8bc9;
-  --accent:              #2a1f4a;
-  --accent-foreground:   #ede9fe;
-  --destructive:         #e11d48;
-  --border:              #2a1f4a;
-  --input:               #2a1f4a;
-  --ring:                #8b5cf6;
-  --radius:              0.75rem;
+  --c-yellow:     #FFD93D;
+  --c-pink:       #FF6B9D;
+  --c-coral:      #FF8552;
+  --c-mint:       #95E1D3;
+  --c-sky:        #6FB4E5;
+  --c-lavender:   #C8A2FF;
+  --c-lime:       #C7F464;
+  --c-red:        #FF5252;
+  --c-green:      #4CAF50;
+
+  /* Borders & shadows */
+  --b:            3px;
+  --b-thick:      5px;
+  --shadow-sm:    3px 3px 0 0 var(--shadow);
+  --shadow-md:    5px 5px 0 0 var(--shadow);
+  --shadow-lg:    8px 8px 0 0 var(--shadow);
+  --shadow-xl:    12px 12px 0 0 var(--shadow);
+
+  --radius:       0px;
+  --radius-soft:  6px;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  color-scheme: dark;
-}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; color-scheme: light; }
 
 body {
-  background-color: var(--bg-deep);
-  color: var(--text-primary);
-  font-family: var(--font-inter), var(--font-sans), sans-serif;
-  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-grotesk), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-@layer base {
-  * {
-    @apply border-border;
+.dots {
+  background-image: radial-gradient(circle, rgba(0,0,0,0.08) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-grotesk), -apple-system, sans-serif;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: clamp(3rem, 10vw, 7rem); }
+h2 { font-size: clamp(2rem, 5vw, 3.5rem); }
+h3 { font-size: clamp(1.5rem, 3vw, 2rem); }
+h4 { font-size: 1.25rem; }
+p  { font-size: 1.05rem; }
+a  { color: inherit; }
+
+/* ============================================================
+   Components — buttons, cards, pills, etc.
+   ============================================================ */
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-grotesk), sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 14px 28px;
+    background: var(--paper);
+    color: var(--ink);
+    border: var(--b) solid var(--ink);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 80ms ease, box-shadow 80ms ease;
+    user-select: none;
+    border-radius: var(--radius);
+  }
+
+  .btn:hover  { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 0 var(--shadow); }
+  .btn:active { transform: translate(3px, 3px);  box-shadow: 1px 1px 0 0 var(--shadow); }
+
+  .btn--yellow   { background: var(--c-yellow); }
+  .btn--pink     { background: var(--c-pink); }
+  .btn--coral    { background: var(--c-coral); }
+  .btn--mint     { background: var(--c-mint); }
+  .btn--sky      { background: var(--c-sky); }
+  .btn--lavender { background: var(--c-lavender); }
+  .btn--lime     { background: var(--c-lime); }
+  .btn--ink      { background: var(--ink); color: var(--paper); }
+
+  .btn--lg  { padding: 20px 40px; font-size: 1.25rem; box-shadow: var(--shadow-lg); }
+  .btn--lg:hover  { box-shadow: 10px 10px 0 0 var(--shadow); }
+  .btn--lg:active { box-shadow: 2px 2px 0 0 var(--shadow); transform: translate(6px, 6px); }
+
+  .btn--xl { padding: 28px 56px; font-size: 1.5rem; box-shadow: var(--shadow-xl); }
+  .btn--xl:hover { box-shadow: 14px 14px 0 0 var(--shadow); }
+
+  .card {
+    background: var(--paper);
+    border: var(--b) solid var(--ink);
+    box-shadow: var(--shadow-md);
+    padding: 24px;
+    border-radius: var(--radius);
+  }
+
+  .card--lg { box-shadow: var(--shadow-lg); padding: 32px; }
+  .card--soft { border-radius: var(--radius-soft); }
+
+  .card--yellow   { background: var(--c-yellow); }
+  .card--pink     { background: var(--c-pink); }
+  .card--coral    { background: var(--c-coral); }
+  .card--mint     { background: var(--c-mint); }
+  .card--sky      { background: var(--c-sky); }
+  .card--lavender { background: var(--c-lavender); }
+  .card--lime     { background: var(--c-lime); }
+  .card--ink      { background: var(--ink); color: var(--paper); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    font-weight: 700;
+    font-size: 0.85rem;
+    border-radius: 999px;
+  }
+  .pill--yellow { background: var(--c-yellow); }
+  .pill--pink   { background: var(--c-pink); }
+  .pill--mint   { background: var(--c-mint); }
+  .pill--lime   { background: var(--c-lime); }
+  .pill--ink    { background: var(--ink); color: var(--paper); }
+
+  .sticker {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--c-pink);
+    border: 2px solid var(--ink);
+    font-weight: 700;
+    font-size: 0.85rem;
+    transform: rotate(-2deg);
+    box-shadow: 2px 2px 0 0 var(--ink);
+  }
+  .sticker--yellow { background: var(--c-yellow); }
+  .sticker--mint   { background: var(--c-mint); }
+  .sticker--sky    { background: var(--c-sky); }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--c-yellow);
+    border: 2px solid var(--ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field__label {
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--paper);
+    border: var(--b) solid var(--ink);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-grotesk), sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    border-radius: var(--radius);
+    transition: box-shadow 80ms ease;
+  }
+  .input:focus {
+    outline: none;
+    box-shadow: var(--shadow-md);
+  }
+  .input::placeholder {
+    color: rgba(0, 0, 0, 0.35);
+    font-weight: 400;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: var(--b) solid var(--ink);
+  }
+  .section-head__icon  { font-size: 1.5rem; }
+  .section-head__title {
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 }
+
+/* ============================================================
+   Utilities
+   ============================================================ */
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .font-orbitron {
-    font-family: var(--font-orbitron), monospace;
-  }
-
-  .glow-violet {
-    box-shadow: 0 0 20px rgb(139 92 246 / 0.35);
-  }
-
-  .glow-violet-sm {
-    box-shadow: 0 0 10px rgb(139 92 246 / 0.25);
-  }
-
-  .card-base {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-  }
-
-  .card-hover {
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-  }
-
-  .card-hover:hover {
-    border-color: var(--border-glow);
-    background-color: var(--bg-card-hover);
-  }
+  .font-mono     { font-family: var(--font-jetbrains), ui-monospace, monospace; }
+  .text-balance  { text-wrap: balance; }
+  .rotate-press { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 var(--shadow); }
 }
+
+/* ============================================================
+   Landing-page–specific
+   ============================================================ */
+
+.note-card {
+  position: relative;
+  padding: 56px 48px;
+  background: var(--c-yellow);
+  border: var(--b-thick) solid var(--ink);
+  box-shadow: var(--shadow-xl);
+  transform: rotate(-1.2deg);
+}
+
+.note-card::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  right: 40px;
+  width: 80px;
+  height: 30px;
+  background: var(--c-pink);
+  border: 3px solid var(--ink);
+  transform: rotate(8deg);
+}
+
+.note-card p {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.note-card p strong {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  display: block;
+  margin-bottom: 12px;
+}
+
+.note-card .signature {
+  margin-top: 24px;
+  font-style: italic;
+  font-size: 1.1rem;
+  text-align: right;
+  font-weight: 600;
+}
+
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+}
+
+@media (max-width: 768px) {
+  .pillar-grid { grid-template-columns: 1fr; }
+  .note-card { padding: 32px 24px; transform: rotate(-0.5deg); }
+}
+
+.timeline {
+  position: relative;
+  padding-left: 40px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  background: var(--ink);
+}
+
+@keyframes bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, 8px); }
+}
+
+.animate-bob { animation: bob 2s ease-in-out infinite; }

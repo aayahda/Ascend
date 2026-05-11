@@ -30,17 +30,21 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isAuthRoute = path === "/login" || path.startsWith("/auth/");
+  const isAuthPage = path === "/login" || path === "/signup";
+  const isAppRoute = path.startsWith("/app");
 
-  if (!user && !isAuthRoute) {
+  // Block app routes for unauthenticated users
+  if (!user && isAppRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
-  if (user && path === "/login") {
+  // Redirect signed-in users away from /login or /signup → /app
+  if (user && isAuthPage) {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/app";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 
