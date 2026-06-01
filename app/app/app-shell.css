@@ -247,6 +247,70 @@
   padding: 28px;
 }
 
+/* Dashboard (Today view) — flatten card shadows for readability */
+.today-grid .card-block,
+.today-grid .card,
+.today-grid .input,
+.today-grid .input:focus {
+  box-shadow: none;
+}
+
+/* --- Top 3 edit form: drag-to-reorder rows --- */
+
+.priority-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 80ms ease;
+}
+
+.priority-edit-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.priority-edit-row[data-dragging="true"] {
+  opacity: 0.4;
+}
+
+.priority-edit-row[data-over="true"] .input {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  opacity: 0.4;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 80ms ease;
+}
+
+.drag-handle:hover { opacity: 0.85; }
+.drag-handle:active { cursor: grabbing; opacity: 1; }
+
+/* Dashboard buttons — flat by default, shadow appears on hover.
+   Higher-specificity hover/active rules keep the lift effect regardless
+   of stylesheet load order. */
+.today-grid .btn {
+  box-shadow: none;
+}
+.today-grid .btn:hover {
+  box-shadow: 7px 7px 0 0 var(--shadow);
+}
+.today-grid .btn:active {
+  box-shadow: 1px 1px 0 0 var(--shadow);
+}
+
 .habit-list {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -89,7 +89,8 @@ function PriorityRow({ priority, interactive }: { priority: Priority; interactiv
         padding: 16,
         background: "var(--paper)",
         border: "3px solid var(--ink)",
-        boxShadow: "var(--shadow-sm)",
+        // Flat on the dashboard; keep a subtle lift on the read-only tomorrow preview
+        boxShadow: interactive ? "none" : "var(--shadow-sm)",
         cursor: interactive ? "pointer" : "default",
         opacity: isPending ? 0.7 : 1,
       }}
@@ -141,6 +142,29 @@ function Top3Form({
     priorities.find((p) => p.slot === 3)?.text ?? "",
   ]);
 
+  // Drag-to-reorder state. `armed` gates native dragging so it only starts
+  // from the grip handle (and never from inside the text input).
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+  const [armed, setArmed] = useState<number | null>(null);
+
+  function reorder(from: number, to: number) {
+    if (from === to) return;
+    setVals((cur) => {
+      const next = [...cur];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next as [string, string, string];
+    });
+  }
+
+  function finishDrag() {
+    if (dragIndex !== null && overIndex !== null) reorder(dragIndex, overIndex);
+    setDragIndex(null);
+    setOverIndex(null);
+    setArmed(null);
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -165,20 +189,48 @@ function Top3Form({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       {[0, 1, 2].map((i) => (
-        <input
+        <div
           key={i}
-          className="input"
-          placeholder={`Priority ${i + 1}`}
-          value={vals[i]}
-          onChange={(e) =>
-            setVals((cur) => {
-              const next = [...cur] as [string, string, string];
-              next[i] = e.target.value;
-              return next;
-            })
-          }
-          maxLength={120}
-        />
+          className="priority-edit-row"
+          draggable={armed === i}
+          data-dragging={dragIndex === i}
+          data-over={overIndex === i && dragIndex !== null && dragIndex !== i}
+          onDragStart={(e) => {
+            setDragIndex(i);
+            e.dataTransfer.effectAllowed = "move";
+          }}
+          onDragEnter={() => {
+            if (dragIndex !== null) setOverIndex(i);
+          }}
+          onDragOver={(e) => e.preventDefault()}
+          onDragEnd={finishDrag}
+        >
+          <button
+            type="button"
+            className="drag-handle"
+            aria-label={`Drag to reorder priority ${i + 1}`}
+            title="Drag to reorder"
+            onMouseDown={() => setArmed(i)}
+            onMouseUp={() => setArmed(null)}
+            onTouchStart={() => setArmed(i)}
+            onTouchEnd={() => setArmed(null)}
+          >
+            <GripIcon />
+          </button>
+          <input
+            className="input"
+            placeholder={`Priority ${i + 1}`}
+            value={vals[i]}
+            onChange={(e) =>
+              setVals((cur) => {
+                const next = [...cur] as [string, string, string];
+                next[i] = e.target.value;
+                return next;
+              })
+            }
+            maxLength={120}
+          />
+        </div>
       ))}
 
       {error && (
@@ -199,5 +251,19 @@ function Top3Form({
         </button>
       </div>
     </form>
+  );
+}
+
+/** Six-dot grip handle for drag-to-reorder. */
+function GripIcon() {
+  return (
+    <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true">
+      <circle cx="3" cy="3" r="1.5" />
+      <circle cx="9" cy="3" r="1.5" />
+      <circle cx="3" cy="9" r="1.5" />
+      <circle cx="9" cy="9" r="1.5" />
+      <circle cx="3" cy="15" r="1.5" />
+      <circle cx="9" cy="15" r="1.5" />
+    </svg>
   );
 }
