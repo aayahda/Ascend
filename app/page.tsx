@@ -89,19 +89,18 @@ export default async function LandingPage() {
         <div className="max-w-[900px] mx-auto px-6">
           <div className="note-card">
             <p>
-              <strong>Thoki — I made this for us.</strong>
+              <strong>This is for the two of you.</strong>
             </p>
             <p>
-              Three priorities a day. The habits we&apos;re trying to build. The little
-              moods we don&apos;t always say out loud.
+              Three priorities a day. The habits you&apos;re trying to build. The little
+              moods you don&apos;t always say out loud.
             </p>
             <p>
-              And every morning at 6, a card from your day lands on my phone — and mine on
-              yours — to celebrate, cheer, or gently nudge.
+              Every morning at 6, a card from their day lands on your phone — and yours
+              on theirs — to celebrate, cheer, or gently nudge.
             </p>
-            <p>Not an app. A small thing we do, only us, every day.</p>
-            <p className="text-2xl font-extrabold">One year. One streak. Just us.</p>
-            <div className="signature">— Ijuice ♡</div>
+            <p>Not an app. A small thing the two of you do, every day.</p>
+            <p className="text-2xl font-extrabold">One year. One streak. Just the two of you.</p>
           </div>
         </div>
       </section>
@@ -162,7 +161,7 @@ export default async function LandingPage() {
               body={`Every morning, the card from yesterday lands on your phone. You react like the kindest teacher — a star, a "10/10", a note.`}
             >
               ⭐ 10/10 · &quot;so proud of you ♡&quot;<br />
-              — sent to Ijuice · 6:14 AM
+              — sent · 6:14 AM
             </Pillar>
           </div>
         </div>
@@ -184,8 +183,8 @@ export default async function LandingPage() {
 
           <div className="timeline mt-12">
             <TimelineItem dot="yellow" time="6:00 AM · Morning" title="Yesterday's card lands.">
-              Open the app and Thoki&apos;s day from yesterday is waiting — Top 3, habits, moods. Or
-              yours waiting for her.
+              Open the app and your partner&apos;s day from yesterday is waiting — Top 3,
+              habits, moods. And yours waiting for them.
             </TimelineItem>
             <TimelineItem dot="pink" time="6:05 AM · React" title="A star, a note, a nudge.">
               Pick a teacher-style reaction. Add a small custom note. The whole thing takes thirty

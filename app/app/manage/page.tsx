@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import HabitsManager, { type ManagedHabit } from "./_components/HabitsManager";
 import TrackersManager, { type ManagedTracker } from "./_components/TrackersManager";
+import PairCard, { type PairPartner } from "./_components/PairCard";
 
 interface SearchParams {
   focus?: "habits" | "trackers";
@@ -34,6 +35,30 @@ export default async function ManagePage({ searchParams }: { searchParams: Searc
       .single(),
   ]);
 
+  // Pair state: partner profile (if paired) + the latest unredeemed invite (if any)
+  let partner: PairPartner | null = null;
+  let existingInvite: { code: string; expiresAt: string } | null = null;
+
+  if (profile?.partner_id) {
+    const { data: p } = await supabase
+      .from("users")
+      .select("id, email, display_name, avatar_url")
+      .eq("id", profile.partner_id)
+      .single();
+    partner = p ?? null;
+  } else {
+    const { data: inv } = await supabase
+      .from("pair_invites")
+      .select("code, expires_at")
+      .eq("created_by", user.id)
+      .is("redeemed_at", null)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (inv) existingInvite = { code: inv.code, expiresAt: inv.expires_at };
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
@@ -46,20 +71,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Searc
       </div>
 
       {/* Partner card — only when not focused on a specific type */}
-      {!focus && !profile?.partner_id && (
-        <div className="card card--pink card--lg mb-6">
-          <div className="font-mono text-xs uppercase font-bold opacity-70 mb-2">
-            YOUR PARTNER
-          </div>
-          <div className="font-bold mb-3">No one paired yet.</div>
-          <p className="text-sm opacity-80 mb-4">
-            Ascend is a daily ritual for two. Pair with someone you trust to share your Top 3, habits, and trackers.
-          </p>
-          <button className="btn" disabled title="Coming soon">
-            Pair with someone (coming soon)
-          </button>
-        </div>
-      )}
+      {!focus && <PairCard partner={partner} existingInvite={existingInvite} />}
 
       <div className={focus ? "" : "manage-grid"}>
         {(focus === null || focus === "habits") && (
