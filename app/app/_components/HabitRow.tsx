@@ -31,7 +31,6 @@ export default function HabitRow({ habit, done, streak }: HabitRowProps) {
         padding: 14,
         background: "var(--paper)",
         border: "3px solid var(--ink)",
-        boxShadow: "var(--shadow-sm)",
         cursor: "pointer",
         opacity: isPending ? 0.7 : 1,
       }}

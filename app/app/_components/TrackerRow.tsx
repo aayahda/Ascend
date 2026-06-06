@@ -22,7 +22,6 @@ export default function TrackerRow({ tracker, value }: TrackerRowProps) {
       style={{
         background: "var(--paper)",
         border: "3px solid var(--ink)",
-        boxShadow: "var(--shadow-sm)",
         padding: 16,
         opacity: isPending ? 0.85 : 1,
       }}
